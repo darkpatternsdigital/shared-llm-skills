@@ -9,7 +9,7 @@ No paid Claude plan is required for any of those routes. A paid claude.ai plan i
 | Skill | What it does | Invocation |
 |---|---|---|
 | [`asd-ste100`](./skills/asd-ste100/SKILL.md) | Rewrites text so an agent cannot misread it: error messages, tool descriptions, prompts, status reports. Includes a linter and writing rules. | Model-invoked |
-| [`branching`](./skills/branching/SKILL.md) | Creates, stacks, updates and releases dependent branches with the scalable git branching tools. | Model-invoked |
+| [`branching`](./skills/branching/SKILL.md) | Establishes a strategy in `BRANCHING.md` when none exists, then creates, stacks, updates and releases dependent branches. | Model-invoked |
 | [`quiz-me`](./skills/quiz-me/SKILL.md) | Quizzes you on a diff so you can explain it to a reviewer before committing. | `/quiz-me` only |
 
 Every skill is a folder with a `SKILL.md` and optional `references/`, `scripts/`, `assets/` and `evals/`. The folder name, the `name` frontmatter and the plugin manifest must agree.
@@ -87,6 +87,21 @@ npx skills@latest add darkpatternsdigital/shared-llm-skills -a opencode
 ```
 
 Omit `-a` to choose the agent interactively. To update: `npx skills@latest update`, then re-run `add` to pick up newly published skills. Installed files are yours to edit; they do not auto-update.
+
+## Companion skills
+
+Matt Pocock's [stable skills](https://github.com/mattpocock/skills) are installed separately through skills.sh. They are **not** vendored here or published in this package. Install only the stable trees — `engineering` and `productivity` — for OpenCode:
+
+```bash
+npx skills@latest add https://github.com/mattpocock/skills/tree/main/skills/engineering -a opencode -g -y
+npx skills@latest add https://github.com/mattpocock/skills/tree/main/skills/productivity -a opencode -g -y
+```
+
+That installs 27 skills into `~/.agents/skills/`, including `grilling`. The `in-progress` and `misc` trees are deliberately excluded. The `skills` CLI needs Node 22.20+. On an older default Node, replace `npx skills@latest add` with `npx -p node@24 -p skills@latest skills add`.
+
+Five engineering skills (`setup-matt-pocock-skills`, `to-spec`, `to-tickets`, `triage`, `wayfinder`) need a configured issue tracker for native-mode work; installation itself needs no credentials. Run `/setup-matt-pocock-skills` once per repo before using them.
+
+Installed files are copies you may edit; they do not auto-update. Run `npx skills@latest update` to refresh them.
 
 ## Development
 

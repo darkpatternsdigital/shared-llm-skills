@@ -1,11 +1,11 @@
 ---
 name: branching
-description: Branch dependencies and propagation. Use when creating a branch that builds on other work, bringing changes into a stacked branch, resolving a conflict between two branches, assembling a release candidate, or cleaning up merged branches. The model is tool-neutral; it recommends the scalable git branching tools, with install steps and exact commands in references/tooling.md.
+description: Branch dependencies and propagation. Use when creating a branch that builds on other work, bringing changes into a stacked branch, resolving a conflict between two branches, assembling a release candidate, or cleaning up merged branches. Also can establish a new branching strategy by writing `BRANCHING.md`.
 ---
 
 # Branching
 
-This is a **model** for thinking about branch dependencies, not a team playbook. The team's **strategy** — service line names, release cadence and environment policy — lives in the repository's `AGENTS.md`, `CLAUDE.md` or config. Read that first and treat it as the source of truth.
+This is a **model** for thinking about branch dependencies, not a team playbook. The team's **strategy** lives in `BRANCHING.md` at the repo root. Read it before any branch work and treat it as the source of truth. If no strategy exists, read `references/strategy.md` and establish one before creating or moving a branch.
 
 The vocabulary comes from [A scalable Git branching model, Revisited](https://dekrey.net/articles/scalable-git-branching-model-revisited/): a branch's **dependencies** are the work it builds on; its **dependants** are the work built on it. Use those words consistently.
 
@@ -21,21 +21,9 @@ These hold regardless of tooling.
 - **Infrastructure moves out.** CI changes, package updates and framework work get their own branch so other work can depend on them.
 - **Limit dependencies.** Take on a dependency only when the work needs it.
 
-## Choose the strategy
-
-Ask business questions before picking branch types:
-
-| Question | What it changes |
-|---|---|
-| How many versions must stay maintained? | One service line (`main`), or several (`line/5.1`, `line/6.0`, a seasonal line). |
-| How often do you release? | Per-feature deployment needs no release candidate. Batched releases do. |
-| Do fixed environments exist besides production? | Prefer a tag on the deployed commit over a long-lived branch for QA, staging or demo. |
-
-Start with the smallest set of branch types that fits. Add workflows only when a real release needs them.
-
-**Done when:** you can name the service line(s), decide whether release candidates are needed, and justify every extra branch type.
-
 ## Pick a branch type
+
+Use only the types the settled strategy allows. This table defines the model, not permission to add every type.
 
 | Type | Use | Dependency shape |
 |---|---|---|
@@ -46,11 +34,11 @@ Start with the smallest set of branch types that fits. Add workflows only when a
 
 `bugfix/`, `task/` and `infra/` are feature sub-types, not separate models.
 
-**Done when:** the change is classified and every dependency is named and justified.
+**Done when:** the change is classified using the strategy and every dependency is named and justified.
 
 ## Work the graph
 
-1. **Establish the baseline.** Read the repo's strategy, identify the service line, and check whether the scalable git branching tools are installed (for example, `git tool-config` or the `git new` alias resolves). Read `references/tooling.md` for both install steps and exact commands. If the tools are missing, recommend installing them and offer the short setup from that reference; ask before cloning the tools or running `init.ps1`, since both change the workspace and Git config. If the user declines or the prerequisites are unavailable, apply the same invariants with plain Git and record dependencies in the tracker or a repo file so the graph stays visible.
+1. **Establish the baseline.** Read `BRANCHING.md`, or the repo's existing strategy location. If none exists, read `references/strategy.md` and establish one first; do not invent rules mid-task. Identify the service line, and check whether the scalable git branching tools are installed (for example, `git tool-config` or the `git new` alias resolves). Read `references/tooling.md` for both install steps and exact commands. If the tools are missing, recommend installing them and offer the short setup from that reference; ask before cloning the tools or running `init.ps1`, since both change the workspace and Git config. If the user declines or the prerequisites are unavailable, apply the same invariants with plain Git and record dependencies in the tracker or a repo file so the graph stays visible.
 2. **Create or continue the branch.** Declare its dependencies before the merge work starts. Add a dependency later only when the work genuinely needs it.
 3. **Verify currency.** Bring dependencies up to date one level at a time and check the branch is current with them.
 4. **Propagate.** Merge dependencies into dependants promptly. When two dependencies conflict, resolve it only in an integration branch and add that branch as a dependency of the dependant.
