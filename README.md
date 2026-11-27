@@ -103,6 +103,20 @@ Five engineering skills (`setup-matt-pocock-skills`, `to-spec`, `to-tickets`, `t
 
 Installed files are copies you may edit; they do not auto-update. Run `npx skills@latest update` to refresh them.
 
+## Working in this repo
+
+This repo dogfoods both skill sets. `opencode.json` points OpenCode at `./skills`, so the canonical folder is loaded without links or copies. `.claude/settings.json` enables this repo's plugin and Matt Pocock's stable plugin for Claude Code. Restart OpenCode after changing its config; run `/reload-plugins` in Claude Code after changing plugin settings.
+
+Claude project settings enable plugins but do not put their files on disk. On a fresh clone, accept the workspace trust prompt, then run:
+
+```bash
+claude plugin marketplace add darkpatternsdigital/shared-llm-skills --scope project
+claude plugin install shared-llm-skills@darkpatternsdigital-skills --scope project
+claude plugin install mattpocock-skills@claude-plugins-official --scope project
+```
+
+OpenCode picks up Matt Pocock's skills from the global `~/.agents/skills` install in [Companion skills](#companion-skills). Claude plugin skills are namespaced (`/shared-llm-skills:branching`); OpenCode uses `@branching`.
+
 ## Development
 
 ```bash

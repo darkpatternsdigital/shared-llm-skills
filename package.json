@@ -14,8 +14,9 @@
     "LICENSE"
   ],
   "scripts": {
-    "check": "npm run check-frontmatter && node scripts/sync-plugin-version.mjs --check",
+    "check": "npm run check-frontmatter && npm run check-agent-config && node scripts/sync-plugin-version.mjs --check",
     "check-frontmatter": "node scripts/check-frontmatter.mjs",
+    "check-agent-config": "node scripts/check-agent-config.mjs",
     "version": "changeset version && node scripts/sync-plugin-version.mjs",
     "release": "npm publish --access public",
     "skills:list": "node bin/cli.mjs list"
