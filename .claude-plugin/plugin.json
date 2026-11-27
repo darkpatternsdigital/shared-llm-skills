@@ -1,0 +1,23 @@
+{
+  "name": "shared-llm-skills",
+  "displayName": "Shared LLM Skills",
+  "version": "0.1.0",
+  "description": "Portable agent skills for branching, plain-language writing and quizzing yourself before a pull request.",
+  "author": {
+    "name": "Your Name",
+    "url": "https://github.com/darkpatternsdigital"
+  },
+  "repository": "https://github.com/darkpatternsdigital/shared-llm-skills",
+  "homepage": "https://github.com/darkpatternsdigital/shared-llm-skills#readme",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "engineering",
+    "productivity"
+  ],
+  "skills": [
+    "./skills/asd-ste100",
+    "./skills/branching",
+    "./skills/quiz-me"
+  ]
+}

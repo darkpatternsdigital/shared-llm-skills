@@ -1,0 +1,21 @@
+{
+  "name": "darkpatternsdigital-skills",
+  "owner": {
+    "name": "Dark Patterns Digital, LCA",
+    "url": "https://github.com/darkpatternsdigital"
+  },
+  "description": "Portable agent skills maintained by darkpatternsdigital.",
+  "plugins": [
+    {
+      "name": "shared-llm-skills",
+      "source": "./",
+      "description": "Branching, plain-language writing and quiz-me skills that work with any agent.",
+      "category": "engineering",
+      "keywords": [
+        "agent-skills",
+        "engineering",
+        "productivity"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "@darkpatternsdigital/shared-llm-skills",
+  "version": "0.1.0",
+  "description": "Portable agent skills shared across projects, published as a Claude plugin and an npm package.",
+  "type": "module",
+  "bin": {
+    "dpd-llm-skills": "./bin/cli.mjs"
+  },
+  "files": [
+    "skills",
+    "bin",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "npm run check-frontmatter && node scripts/sync-plugin-version.mjs --check",
+    "check-frontmatter": "node scripts/check-frontmatter.mjs",
+    "version": "changeset version && node scripts/sync-plugin-version.mjs",
+    "release": "npm publish --access public",
+    "skills:list": "node bin/cli.mjs list"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.30.0",
+    "yaml": "^2.9.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/darkpatternsdigital/shared-llm-skills.git"
+  },
+  "homepage": "https://github.com/darkpatternsdigital/shared-llm-skills#readme",
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "opencode",
+    "skills"
+  ]
+}
