@@ -14,7 +14,13 @@ _Model: [A scalable Git branching model, Revisited](https://dekrey.net/articles/
 ## Maintained service lines
 
 **Latest version**: `main`
-The maintained service line, plus any older versions kept alive.
+The line that carries the newest release. It depends on `line/5.2`.
+
+**Older maintained version**: `line/5.2`
+Kept alive for 5.2.x fixes. It depends on `line/5.1` and receives fixes forward.
+
+**Oldest maintained version**: `line/5.1`
+Kept alive for security fixes only. It has no service-line dependencies.
 _Avoid_: `master`, a long-lived line per environment
 
 ## Release cadence
@@ -26,7 +32,7 @@ _Avoid_: batched releases and release candidates
 ## Naming
 
 **Feature**: `feature/<ticket>-slug`
-Every code change uses this pattern.
+The default for code changes, including new or changed behaviour.
 _Avoid_: ad-hoc prefixes, branch names with no ticket
 
 **Bug Fixes**: `bugfix/<ticket>-slug`
@@ -41,6 +47,8 @@ _Avoid_: branch names with no ticket
 - **Bold other strategy terms** inside an entry, for example **Feature** or **Service line**, and let the sentence say how they relate.
 - **Only include decisions specific to this repo.** Model facts and general git concepts do not belong, even if the repo uses them heavily. Before adding an entry, ask: is this a choice this repo made, or something the branching model already dictates? Only the former belongs.
 - **Group entries under subheadings** when natural clusters emerge. A short flat list is fine when the strategy is simple.
+- **Show only the lines in use.** A single-line repo has one entry. A multi-line repo lists each maintained line, newest first, and names the service line it depends on.
+- **List only the sub-types in use.** Start with **Feature**; add **Bug Fixes**, **Task** or **Infrastructure** only when the repo routes them separately.
 - **Create lazily.** Write `BRANCHING.md` when the first decision is settled, and update it in place when a decision changes. Do not add placeholder sections for decisions not yet made.
 - **Link the model once.** Keep the source line near the top; do not repeat the link in individual entries.
 

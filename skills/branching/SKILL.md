@@ -1,25 +1,28 @@
 ---
 name: branching
-description: Branch dependencies and propagation. Use when creating a branch that builds on other work, bringing changes into a stacked branch, resolving a conflict between two branches, assembling a release candidate, or cleaning up merged branches. Also can establish a new branching strategy by writing `BRANCHING.md`.
+description: Branch dependencies and propagation. Use when creating or updating a stacked branch, resolving a conflict between dependencies, assembling a release candidate, cleaning up merged branches, or establishing a repo's branching strategy in `BRANCHING.md`.
 ---
 
 # Branching
 
-This is a **model** for thinking about branch dependencies, not a team playbook. The team's **strategy** lives in `BRANCHING.md` at the repo root. Read it before any branch work and treat it as the source of truth. If no strategy exists, read `references/strategy.md` and establish one before creating or moving a branch.
+This is a **model** for thinking about branch dependencies, not a team playbook. The team's **strategy** lives in `BRANCHING.md` at the repo root. Read it before any branch work and treat it as the source of truth.
 
-The vocabulary comes from [A scalable Git branching model, Revisited](https://dekrey.net/articles/scalable-git-branching-model-revisited/): a branch's **dependencies** are the work it builds on; its **dependants** are the work built on it. Use those words consistently.
+The vocabulary comes from [A scalable Git branching model, Revisited](https://dekrey.net/articles/scalable-git-branching-model-revisited/): a branch's **dependencies** are the work it builds on; its **dependants** are the work built on it. The article spells the word both *Dependents* and *dependants*; this skill uses *dependants* consistently.
+
+The [scalable git branching tools](https://github.com/darkpatternsdigital/scalable-git-branching-tools) implement this model. Prefer them when they are installed or can be installed: they record the graph in a shared `$dependencies` branch and enforce the currency checks. They are optional; plain Git can follow the same invariants. `references/tooling.md` covers installation and commands.
 
 ## Invariants
 
-These hold regardless of tooling.
+The first seven are the article's principles; the last is derived from them. All hold regardless of tooling.
 
 - **Isolation until finalised.** Keep a change separate from unrelated work until its timeline and quality are confirmed, or until the other work is a real dependency.
-- **Any change may have several dependencies.** Record all of them.
-- **Immediate propagation.** A change in a dependency reaches every dependant promptly, one level at a time. When C depends on B and B depends on A, A merges into B first, then B into C.
-- **No backward propagation.** Finished work is not merged into its dependencies automatically. Keep it isolated until the team's strategy says it is safe.
+- **Multiple dependencies.** Any change may have several dependencies; record all of them.
+- **Immediate propagation to dependants.** A change in a dependency reaches every dependant promptly, one level at a time. When C depends on B and B depends on A, A merges into B first, then B into C.
+- **No backwards propagation.** Merge code-complete work into its dependants; never merge it back into its dependencies until the team's strategy says it is safe.
 - **No branch is sacred.** Delete a branch when it is merged, superseded or corrupted. Every branch needs a start and an end.
-- **Infrastructure moves out.** CI changes, package updates and framework work get their own branch so other work can depend on them.
-- **Limit dependencies.** Take on a dependency only when the work needs it.
+- **Move infrastructure out.** CI changes, package updates and framework work get their own branch so other work can depend on them.
+- **Limit dependencies.** Take on a dependency only when the work needs it; otherwise stay independent.
+- **Service lines carry versions; environments are tags.** A service line carries the newest release for its line, so a fixed environment is a tag on the deployed commit, not a long-lived branch.
 
 ## Pick a branch type
 
@@ -27,20 +30,25 @@ Use only the types the settled strategy allows. This table defines the model, no
 
 | Type | Use | Dependency shape |
 |---|---|---|
-| Service line | A maintained product line. Created when a new version or product line starts; deleted when maintenance ends. | Depends only on other service lines. Features, integrations and release candidates depend on it. |
-| Feature | Any code change: feature, task, bugfix, infrastructure. Created when there is a reason to change code; deleted when integrated or abandoned. | Depends on a service line, other features, or an integration branch. May have feature, integration or release-candidate dependants. |
-| Integration | Holds the resolution when two dependencies have a technical or logical conflict. | Usually exactly two non-release-candidate dependencies. Any branch type may depend on it. |
+| Service line | A maintained line of the product, application or library. Created when a new product line starts, or when an older version must stay maintained; deleted when maintenance ends. | Depends only on other service lines. Features, integrations and release candidates depend on it. |
+| Feature | Any code change. Created when there is a reason to change code; deleted when integrated or abandoned. | Depends on a service line, other features, or an integration branch. May have feature, integration or release-candidate dependants. |
+| Integration | Holds the resolution when two dependencies have a technical or logical conflict. | Exactly two dependencies, unless all are integration branches; never a release candidate. Any branch type may depend on it. |
 | Release candidate | Bundles changes for a realistic release test. Created when two or more changes need testing together; deleted when merged into the service line. | Any branch type may be a dependency, including another release candidate. Only release candidates may depend on it. |
 
-`bugfix/`, `task/` and `infra/` are feature sub-types, not separate models.
+`bugfix/`, `task/` and `infra/` are feature sub-types, not separate models. Their naming is a strategy decision; see `references/strategy.md`.
 
 **Done when:** the change is classified using the strategy and every dependency is named and justified.
 
 ## Work the graph
 
-1. **Establish the baseline.** Read `BRANCHING.md`, or the repo's existing strategy location. If none exists, read `references/strategy.md` and establish one first; do not invent rules mid-task. Identify the service line, and check whether the scalable git branching tools are installed (for example, `git tool-config` or the `git new` alias resolves). Read `references/tooling.md` for both install steps and exact commands. If the tools are missing, recommend installing them and offer the short setup from that reference; ask before cloning the tools or running `init.ps1`, since both change the workspace and Git config. If the user declines or the prerequisites are unavailable, apply the same invariants with plain Git and record dependencies in the tracker or a repo file so the graph stays visible.
-2. **Create or continue the branch.** Declare its dependencies before the merge work starts. Add a dependency later only when the work genuinely needs it.
-3. **Verify currency.** Bring dependencies up to date one level at a time and check the branch is current with them.
+1. **Establish the baseline.** Read `BRANCHING.md`, or the repo's existing strategy location. If none exists, read `references/strategy.md` and establish one first; do not invent rules mid-task.
+   - Identify the service line.
+   - Check whether the scalable git branching tools are installed; `references/tooling.md` covers install steps and exact commands.
+   - If they are missing, recommend installing them once per repo and offer the setup in that reference. Treat installation as a separate decision; see Guardrails.
+   - If the user declines or the prerequisites are unavailable, apply the same invariants with plain Git and record dependencies in the tracker or a repo file so the graph stays visible.
+   **Done when:** the strategy is settled and either the tools are installed or the plain-Git fallback is agreed.
+2. **Create or continue the branch.** Declare its dependencies, or state that it has none, before the merge work starts. Add a dependency later only when the work genuinely needs it.
+3. **Verify currency.** Merge dependencies into the branch one level at a time, never rebase, and check the branch is current with them.
 4. **Propagate.** Merge dependencies into dependants promptly. When two dependencies conflict, resolve it only in an integration branch and add that branch as a dependency of the dependant.
 5. **Release and clean up.** Merge along the graph, then delete merged branches and prune stale dependency records.
 
@@ -50,8 +58,9 @@ Use only the types the settled strategy allows. This table defines the model, no
 
 Keep these as hard gates, and pair each with the positive behaviour that satisfies it.
 
+- **Do not rebase.** Rebasing rewrites shared history and breaks the dependency graph, currency checks and branch state. Propagate with merges, and resolve conflicts in an integration branch. If a branch needs tidying, merge instead.
 - Pushing, releasing and force flags change shared history. Run the dry run first, state what the command will do, and ask before running it for real or bypassing a currency check.
 - Release candidates are rebuilt, not edited. When a dependency changes, rebuild the candidate from its dependencies.
 - Currency checks are the gate. When one fails, find out why and fix the graph; escalate rather than bypassing it.
 - Conflicts between two dependencies belong in an integration branch. Keep the current branch clean and report the conflict.
-- Installing the tools is a separate decision. Present the recommendation and the steps, but get consent before cloning, running `init.ps1` or changing Git config.
+- Installing the tools is a separate decision. Present the recommendation and the steps, but get consent before cloning, running `init.ps1` or changing Git config. If the user declines, use plain Git and do not ask again for this repo.

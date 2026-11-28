@@ -1,6 +1,6 @@
 # Scalable git branching tools
 
-Exact commands for https://github.com/darkpatternsdigital/scalable-git-branching-tools, which implements the model in `SKILL.md`. Read this only when those tools are installed in the target repository.
+Exact commands for https://github.com/darkpatternsdigital/scalable-git-branching-tools, which implements the model in `SKILL.md`. Read this when you need to install, check or use these tools.
 
 ## Install
 
