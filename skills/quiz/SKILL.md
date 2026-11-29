@@ -1,10 +1,10 @@
 ---
-name: quiz-me
+name: quiz
 description: >
   Quiz the user on a diff so they can explain the changes to colleagues before committing or
   opening a pull request. 5-7 questions, mostly multiple choice with two short-answer, one at a
   time, two attempts each, scored at the end. Questions draw on the code plus the repo's ADRs,
-  glossary and ticket where available. Use when the user invokes /quiz-me, or says "quiz me",
+  glossary and ticket where available. Use when the user invokes the skill directly, or says "quiz me",
   "test my understanding", "make sure I understand this before I commit", "do I get these changes".
   Not a review: this checks the user's understanding, not the code's quality.
 disable-model-invocation: true
@@ -20,7 +20,7 @@ Read the diff, then quiz the user on it. This is active recall, not explanation.
 
 ## Step 1: Pick the diff
 
-- **No argument** → the branch's own changes plus the working tree (`git diff HEAD`, untracked files). If the `branching` skill is available and `git show-deps` prints a dependency, use the merge-base with that branch. Otherwise use `git merge-base HEAD origin/main`. If HEAD *is* the base, quiz the working tree only.
+- **No argument** → the branch's own changes plus the working tree (`git diff HEAD`, untracked files). Use the branching strategy to determine the dependncies for the current branch (or use `origin/main` if no dependency is found), then compute the difference between the branch's own changes plus the working tree and those dependencies. If HEAD *is* the base, quiz the working tree only.
 - **`last` / `last N`** → `git diff HEAD~N HEAD`
 - **A SHA** → `git diff <sha>~1 <sha>`
 - **A range (`a..b`)** → as given
