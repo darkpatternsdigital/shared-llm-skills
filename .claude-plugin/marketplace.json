@@ -9,7 +9,7 @@
     {
       "name": "shared-llm-skills",
       "source": "./",
-      "description": "Branching, plain-language writing and quiz-me skills that work with any agent.",
+      "description": "Branching, plain-language writing and quiz skills that work with any agent.",
       "category": "engineering",
       "keywords": [
         "agent-skills",

@@ -10,7 +10,7 @@ No paid Claude plan is required for any of those routes. A paid claude.ai plan i
 |---|---|---|
 | [`asd-ste100`](./skills/asd-ste100/SKILL.md) | Rewrites text so an agent cannot misread it: error messages, tool descriptions, prompts, status reports. Includes a linter and writing rules. | Model-invoked |
 | [`branching`](./skills/branching/SKILL.md) | Establishes a strategy in `BRANCHING.md` when none exists, then creates, stacks, updates and releases dependent branches. | Model-invoked |
-| [`quiz-me`](./skills/quiz-me/SKILL.md) | Quizzes you on a diff so you can explain it to a reviewer before committing. | `/quiz-me` only |
+| [`quiz`](./skills/quiz/SKILL.md) | Quizzes you on a diff so you can explain it to a reviewer before committing. | `/quiz` only |
 
 Every skill is a folder with a `SKILL.md` and optional `references/`, `scripts/`, `assets/` and `evals/`. The folder name, the `name` frontmatter and the plugin manifest must agree.
 
@@ -51,7 +51,7 @@ pnpm exec dpd-llm-skills add
 You can also run it without installing:
 
 ```bash
-npx @darkpatternsdigital/shared-llm-skills add branching quiz-me
+npx @darkpatternsdigital/shared-llm-skills add branching quiz
 ```
 
 By default the CLI creates links in `.claude/skills/` and `.agents/skills/`. Options:

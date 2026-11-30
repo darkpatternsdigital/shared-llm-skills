@@ -40,7 +40,7 @@ Options:
 
 Examples after installing this package:
   dpd-llm-skills add
-  dpd-llm-skills add branching quiz-me --target ../other-repo
+  dpd-llm-skills add branching quiz --target ../other-repo
   dpd-llm-skills add --agents .opencode/skills --copy
 
 Or without installing:
