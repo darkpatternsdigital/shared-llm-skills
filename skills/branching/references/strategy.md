@@ -17,9 +17,9 @@ The remaining checks are genuine decisions. Work them in order and choose the sm
 | Check | Decide | Smallest answer |
 |---|---|---|
 | Maintained service lines | How many lines need to stay maintained? | One: `main`. Add `line/<version>` for an older supported version, or a named line for a separate product or seasonal release. |
-| Release cadence | Is each change released on its own or batched? | Per change. Release candidates only for batched releases. |
+| Release cadence | Is each change released on its own or batched? | Per change. Add release candidates only when changes must be tested together. |
 | Feature sub-types | Are there distinctions between different kinds of feature branches, such as bugfixes, CI/CD corrections, hotfixes or documentation chores? | One `feature/` pattern. Add sub-types only when the team already uses them. |
-| Naming | What pattern does each branch type in use follow? | `feature/<ticket>-slug` by default; add a sub-type prefix only if the team uses one. `integrate/<a>-<b>`, `rc/<version-or-date>`. |
+| Naming | What pattern does each branch type in use follow? | `feature/<ticket>-slug` by default; add a sub-type prefix only if the team uses one. Integration is always listed: `integrate/<a>-<b>`. `rc/<version-or-date>` only when release candidates are used. Types not listed are not allowed. |
 
 ### Feature sub-types
 

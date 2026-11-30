@@ -18,3 +18,6 @@ Each merged change is released on its own. No release candidates.
 
 **Feature**: `feature/<ticket>-slug`
 Every code change uses this pattern.
+
+**Integration**: `integrate/<ticket-a>-<ticket-b>`
+Named after the tickets of the conflicting dependencies.
