@@ -16,25 +16,6 @@ If the remote is not the first one, set it explicitly with `git tool-config -rem
 
 Dependencies are recorded in a `$dependencies` branch that is pushed with the rest of the work, so the whole team sees the same graph.
 
-## Flags that recur
-
-- `-dryRun` tests a merge without pushing. Use it before a mutating command you are unsure about.
-- `-target <branch>` operates on a branch other than the current one.
-- `-comment "..."` adds a note to the dependency-tracking commit.
-- `-noFetch` skips the fetch on commands that support it (for example `verify-updated` and `release`). Check each command's docs instead of assuming it.
-- `-d`, `-dependency` and `-dependencies` are aliases of `-dependencyBranches`.
-
-## Start or extend a branch
-
-```powershell
-git new feature/<id>-short-title
-git new feature/<id>-short-title -dependencyBranches feature/<other-id>,infra/<change>
-git new feature/<id>-short-title -fromCurrent -comment "builds on current work"
-git add-deps feature/<other-id> [-target <branch>]
-```
-
-`git new` branches from the default service line unless dependencies are given. `-fromCurrent` adds the current branch as a dependency. `git add-deps` adds dependencies after creation.
-
 ## Stay current
 
 ```powershell

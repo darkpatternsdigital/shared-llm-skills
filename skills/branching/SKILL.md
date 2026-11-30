@@ -9,7 +9,39 @@ This is a **model** for thinking about branch dependencies, not a team playbook.
 
 The vocabulary comes from [A scalable Git branching model, Revisited](https://dekrey.net/articles/scalable-git-branching-model-revisited/): a branch's **dependencies** are the work it builds on; its **dependants** are the work built on it. The article spells the word both *Dependents* and *dependants*; this skill uses *dependants* consistently.
 
-The [scalable git branching tools](https://github.com/darkpatternsdigital/scalable-git-branching-tools) implement this model. Prefer them when they are installed or can be installed: they record the graph in a shared `$dependencies` branch and enforce the currency checks. They are optional; plain Git can follow the same invariants. `references/tooling.md` covers installation and commands.
+The [scalable git branching tools](https://github.com/darkpatternsdigital/scalable-git-branching-tools) implement this model. Prefer them when they are installed or can be installed: they record the graph in a shared `$dependencies` branch and enforce the currency checks. They are optional; plain Git can follow the same invariants.
+
+## Install scalable git branching tools
+
+Prerequisites: PowerShell 7+ and Git 2.41+. Clone the tools once per project if projects need different versions, then run `init.ps1` from inside the repository that will use them:
+
+```powershell
+git clone https://github.com/DarkPatternsDigital/scalable-git-branching-tools.git ../scalable-git-branching-tools
+../scalable-git-branching-tools/init.ps1
+git tool-config -defaultServiceLine main
+```
+
+If the remote is not the first one, set it explicitly with `git tool-config -remote <name>`. Azure DevOps and similar servers may need `git tool-config -disableAtomicPush`. `git tool-update` updates the tools.
+
+Dependencies are recorded in a `$dependencies` branch that is pushed with the rest of the work, so the whole team sees the same graph.
+
+## Flags that recur
+
+- `-dryRun` tests a merge without pushing. Use it before a mutating command to see what would happen.
+- `-force` bypasses currency checks. Only use when the change is small and you understand the risk.
+- `-target` applies changes to a branch other than the current.
+- `-noFetch` accelerates the commands by skipping a fetch check.
+- `-comment "..."` adds a note to the dependency-tracking commit.
+
+## Commands
+
+- `git tool-init` - Initialize a new branch with dependencies
+- `git tool-check` - Check current branch's currency against its dependencies
+- `git tool-merge` - Merge dependencies into the current branch
+- `git tool-propagate` - Propagate changes to dependants
+- `git tool-release` - Release and clean up branches
+- `git tool-config` - Configure tool settings
+- `git tool-update` - Update the tools to the latest version
 
 ## Invariants
 
@@ -41,18 +73,64 @@ Use only the types the settled strategy allows. This table defines the model, no
 
 ## Work the graph
 
-1. **Establish the baseline.** Read `BRANCHING.md`, or the repo's existing strategy location. If none exists, read `references/strategy.md` and establish one first; do not invent rules mid-task.
-   - Identify the service line.
-   - Check whether the scalable git branching tools are installed; `references/tooling.md` covers install steps and exact commands.
-   - If they are missing, recommend installing them once per repo and offer the setup in that reference. Treat installation as a separate decision; see Guardrails.
-   - If the user declines or the prerequisites are unavailable, apply the same invariants with plain Git and record dependencies in the tracker or a repo file so the graph stays visible.
-   **Done when:** the strategy is settled and either the tools are installed or the plain-Git fallback is agreed.
-2. **Create or continue the branch.** Declare its dependencies, or state that it has none, before the merge work starts. Add a dependency later only when the work genuinely needs it.
-3. **Verify currency.** Merge dependencies into the branch one level at a time, never rebase, and check the branch is current with them.
-4. **Propagate.** Merge dependencies into dependants promptly. When two dependencies conflict, resolve it only in an integration branch and add that branch as a dependency of the dependant.
-5. **Release and clean up.** Merge along the graph, then delete merged branches and prune stale dependency records.
+### Step 1: Establish the baseline
+Read `BRANCHING.md`, or the repo's existing strategy location. If none exists, read `references/strategy.md` and establish one first; do not invent rules mid-task.
+    - Identify the service line.
+    - Check whether the scalable git branching tools are installed.
+    - If they are missing, recommend installing them once per repo and offer the setup steps from the tooling section above. Treat installation as a separate decision; see Guardrails.
+    - If the user declines or the prerequisites are unavailable, apply the same invariants with plain Git and record dependencies in the tracker or a repo file so the graph stays visible.
+    
+**Done when:** The strategy is settled and either the tools are installed or the plain-Git fallback is agreed.
 
-**Done when:** the dependency graph matches the work, every dependant is current, conflicts are resolved in their own integration branches, and merged branches are gone.
+### Step 2: Create or continue the branch
+Declare its dependencies, or state that it has none, before the merge work starts. Add a dependency later only when the work genuinely needs it.
+
+```powershell
+git new <branch>
+git new <branch> -dependencyBranches <branch-1>/<branch-2>
+git new <branch> -fromCurrent -comment "builds on current work"
+git add-deps <dependency-branch> [-target <branch>]
+```
+
+`git new` branches from the default service line unless dependencies are given. `-fromCurrent` adds the current branch as a dependency. `git add-deps` adds dependencies after creation.
+    
+**Done when:** The branch has been created with correct dependencies identified and documented.
+
+### Step 3: Verify currency
+Merge dependencies into the branch one level at a time, never rebase, and check the branch is current with them.
+    
+**Done when:** All dependencies are properly merged into the branch and the branch is current with all its dependencies.
+
+### Step 4: Propagate
+Merge dependencies into dependants promptly. When two dependencies conflict, resolve it only in an integration branch and add that branch as a dependency of the dependant.
+    
+**Done when:** All dependants are updated with the latest changes from their dependencies, conflicts are resolved properly in integration branches.
+
+### Step 5: Release and clean up
+Merge along the graph, then delete merged branches and prune stale dependency records.
+    
+**Done when:** The dependency graph matches the work, every dependant is current, conflicts are resolved in their own integration branches, and merged branches are gone.
+
+## Tool Usage Decision Points
+
+When working with branches, make decisions about tool usage:
+
+1. **Use scalable git branching tools when available**: 
+   - These provide better tracking of dependencies
+   - They enforce currency checks automatically
+   - They maintain a shared dependency graph
+
+2. **Fallback to plain Git when tools are not available**:
+   - Apply the same invariants manually
+   - Record dependencies in tracker or repo file
+   - Maintain visibility of branch relationships
+
+3. **Decision criteria for tool usage**:
+   - Tools installed and working properly → Use tools
+   - Tools not available or declined → Use plain Git with manual tracking
+   - New repository → Install tools if possible, otherwise establish manual process
+
+**Done when:** The appropriate approach (tools vs. plain Git) has been chosen based on availability and circumstances.
 
 ## Guardrails
 
