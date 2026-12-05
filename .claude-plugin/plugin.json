@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Portable agent skills for branching, plain-language writing and quizzing yourself before a pull request.",
   "author": {
-    "name": "Your Name",
+    "name": "Dark Patterns Digital, LCA",
     "url": "https://github.com/darkpatternsdigital"
   },
   "repository": "https://github.com/darkpatternsdigital/shared-llm-skills",

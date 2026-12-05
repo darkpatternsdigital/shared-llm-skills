@@ -40,7 +40,7 @@ Bug fix, task and infrastructure branches are feature sub-types, not separate ty
 ## Before you start
 
 - **Strategy:** Read `BRANCHING.md`, or the repo's existing strategy location, before you create a branch (including an integration branch or a release candidate) or choose its name. Other branch work does not need it. If no strategy exists, follow `references/strategy.md` to establish one first. Do not invent rules mid-task.
-- **Tools:** Assume the tools are installed and run the commands directly. If you know the user declined them for this repo, for example from memory or repo notes, use plain Git instead. If a command fails because Git does not recognise it, recommend installing the tools and show the steps in `references/install.md`. Installing is a separate decision; see Guardrails. If the user declines or the prerequisites are unavailable, use plain Git, and record the decision in memory if you have it so you do not ask again.
+- **Tools:** Run the tool commands directly. When Git answers `'<command>' is not a git command`, the tools are missing: **stop and ask the user to install them** before any other branch work. In that message, say the tools are missing, show the steps from `references/install.md`, and ask whether to install them now. Wait for the answer. Switch to plain Git only after the user declines, in this conversation or in a decision recorded in memory or repo notes, or when the prerequisites are unavailable. Record a new decline in memory if you have it, so the question is asked once per repo.
 
 ## Commands
 
@@ -52,6 +52,8 @@ Every command fetches first. The commands that change branches push when there i
 - `-noFetch` skips the fetch. Only the read-only commands and `git release` accept it.
 
 Branch lists are comma-separated: `-dependencyBranches feature/a,feature/b`.
+
+A command that updates the checked-out branch refuses to run on a dirty working tree (`Git working directory is not clean`). Commit first, or stash around the command and restore afterwards.
 
 ### Start a branch
 
@@ -69,7 +71,7 @@ Without dependencies, `git new` branches from the default service line and recor
 git add-deps feature/<a>[,feature/<b>] [-target <branch>]
 ```
 
-Only when the work needs it. On a branch the tools do not track yet, `git add-deps main` starts tracking it with the service line as its dependency.
+Only when the work needs it. On a branch the tools do not track yet, `git add-deps main` starts tracking it with the service line as its dependency. The branch must already exist on the remote; push a new local branch first. In a repo with no dependency-tracking branch yet, this creates it.
 
 ### Stay current
 
@@ -98,7 +100,15 @@ git new integrate/<a>-<b> -dependencyBranches feature/<a>,feature/<b>
 git add-deps integrate/<a>-<b> -target feature/<dependant>
 ```
 
-Make no other change on an integration branch. When one dependency later takes on the other directly, merge the integration branch into it and delete the integration branch.
+Make no other change on an integration branch.
+
+When one of the conflicting dependencies later gets the other's changes, release the integration branch into it. For example, `integrate/<a>-<b>` joins `feature/<a>` and `feature/<b>`, and `feature/<a>` merges into a dependency of `feature/<b>`. When `feature/<b>` pulls that dependency, it gets the same conflict that `integrate/<a>-<b>` already resolved. Do not resolve it again in `feature/<b>`. Release the integration branch into it instead:
+
+```powershell
+git release integrate/<a>-<b> feature/<b> -dryRun
+```
+
+Before the release deletes the integration branch, change each pull request that targets `integrate/<a>-<b>` to target `feature/<b>`. Most platforms close a pull request when its target branch is deleted.
 
 ### Release candidates, release and cleanup
 
@@ -111,10 +121,10 @@ Without the tools, follow the same steps by hand: create the branch from its dep
 ## Guardrails
 
 - **Use merges, not rebases.** Rebasing rewrites shared history and breaks the dependency graph. When the tools are installed, use `git pull-deps` instead of `git merge` or `git rebase` with a dependency, so the tracked graph stays accurate.
-- **Update before work.** Before starting or continuing work on a branch with dependencies other than the service line, run `git pull-deps -recurse`. If it reports a conflict, stop and report what conflicted.
+- **Update before work.** Before starting or continuing work on a branch with dependencies other than the service line, run `git pull-deps -recurse`. If it reports a conflict, stop and report what conflicted. If an integration branch already resolves that conflict, release the integration branch into the current branch, as described in "Resolve a conflict between dependencies".
 - **Ask before changing other work.** The tools push to the shared remote. Run `git new`, `git add-deps` and `git pull-deps` on the branch you are working on without asking, including the dependency updates that `-recurse` pushes, and say what they pushed. For anything else, such as `-target` on another branch, release candidates, `git release`, `git refactor-deps` and the audit commands, run `-dryRun` first, state what the command will change, and get consent before running it for real.
 - **Never bypass a check without consent.** Do not use `-force`, `-allowOutOfDate` or `-allowNoDependencies` unless the user agrees. When a currency check fails, find out why and fix the graph.
 - **Conflicts between dependencies go in an integration branch.** Keep the current branch clean.
 - **Rebuild release candidates; never edit them.**
 - **Let the tools delete branches.** Use `git release` (with `-cleanupOnly` after a pull request merge) instead of deleting a tracked branch by hand, so the tracking stays correct.
-- **Install only with consent.** Get consent before cloning the tools, running `init.ps1` or changing Git config.
+- **Ask to install as soon as the tools are missing; install only with consent.** Get consent before cloning the tools, running `init.ps1` or changing Git config.

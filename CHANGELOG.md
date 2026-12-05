@@ -4,5 +4,5 @@
 
 ### Minor Changes
 
-- Initial release: `asd-ste100`, `branching` and `quiz-me`.
+- Initial release: `asd-ste100`, `branching` and `quiz`.
 - Publish as a self-hosted Claude plugin marketplace, an npm package with an installer CLI, and a skills.sh repository.

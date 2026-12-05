@@ -125,7 +125,9 @@ npm run check        # frontmatter, kebab-case names, plugin manifest sync
 npm run skills:list  # list bundled skills
 ```
 
-To release: add a Changeset with `npx changeset`, merge the version PR created by CI, and the Release workflow publishes to npm and tags the plugin. `npm run version` copies `package.json`'s version into `plugin.json`.
+To release: add a Changeset with `npx changeset`, merge the version PR created by CI, and the Release workflow publishes to npm with `changeset publish`. That creates the `vX.Y.Z` tag and GitHub Release, then moves the floating `vX.Y` and `vX` tags to it (`update-version-tags.yml`). `npm run version` copies `package.json`'s version into `plugin.json`.
+
+Merge pull requests with a merge commit, not squash or rebase. After a merge, `release-cleanup.yml` runs the [scalable git branching](https://github.com/darkpatternsdigital/scalable-git-branching-actions) `release-cleanup` action, which deletes the merged branch and updates the `$dependencies` tracking branch. Its check that `main` contains the merged branch fails for squash and rebase merges.
 
 Publishing uses **npm Trusted Publishing** (OIDC), not an `NPM_TOKEN`. The workflow has `id-token: write` and uses Node 24, which ships npm 11; npm requires 11.5.1+ for trusted publishing. One-time setup on npmjs.com, under the package's **Settings → Trusted publishing**:
 
