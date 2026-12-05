@@ -1,7 +1,7 @@
 {
   "name": "shared-llm-skills",
   "displayName": "Shared LLM Skills",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Portable agent skills for branching, plain-language writing and quizzing yourself before a pull request.",
   "author": {
     "name": "Dark Patterns Digital, LCA",
