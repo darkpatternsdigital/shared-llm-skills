@@ -4,7 +4,7 @@
   "description": "Portable agent skills shared across projects, published as a Claude plugin and an npm package.",
   "type": "module",
   "bin": {
-    "dpd-llm-skills": "./bin/cli.mjs"
+    "dpd-llm-skills": "bin/cli.mjs"
   },
   "files": [
     "skills",
@@ -18,7 +18,7 @@
     "check-frontmatter": "node scripts/check-frontmatter.mjs",
     "check-agent-config": "node scripts/check-agent-config.mjs",
     "version": "changeset version && node scripts/sync-plugin-version.mjs",
-    "release": "npm publish --access public",
+    "release": "changeset publish",
     "skills:list": "node bin/cli.mjs list"
   },
   "devDependencies": {

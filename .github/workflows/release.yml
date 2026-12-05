@@ -15,6 +15,9 @@ jobs:
       contents: write
       pull-requests: write
       id-token: write
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+      version: ${{ fromJSON(steps.changesets.outputs.publishedPackages || '[]')[0].version }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -24,6 +27,7 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - name: Create version PR, then publish
+        id: changesets
         uses: changesets/action@v1
         with:
           version: npm run version
@@ -32,3 +36,14 @@ jobs:
           title: "chore: version skills"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # `changeset publish` tags vX.Y.Z; move the floating vX.Y and vX tags to it.
+  floating-tags:
+    name: Update floating version tags
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/update-version-tags.yml
+    with:
+      tag: v${{ needs.release.outputs.version }}
