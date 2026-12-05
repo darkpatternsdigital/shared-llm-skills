@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  # Retry a failed release with a fresh run: `gh workflow run Release --ref main`
+  workflow_dispatch:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
